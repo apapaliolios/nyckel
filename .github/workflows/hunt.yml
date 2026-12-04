@@ -9,14 +9,23 @@ on:
     - cron: "10 18 * * *"
   workflow_dispatch:
     inputs:
-      edition: {description: "morning | lunch | evening", default: "morning"}
-permissions: {contents: write, pages: write, id-token: write}
-concurrency: {group: hunt, cancel-in-progress: false}
+      edition:
+        description: "morning | lunch | evening"
+        default: "morning"
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: hunt
+  cancel-in-progress: false
 
 jobs:
   hunt:
     runs-on: ubuntu-latest
-    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     env:
       NYCKEL_DB: data/nyckel.db
       NYCKEL_PASSWORD: ${{ secrets.NYCKEL_PASSWORD }}
@@ -30,11 +39,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12", cache: pip}
+        with:
+          python-version: "3.12"
+          cache: pip
       - run: pip install .
       - name: Restore listing database
         uses: actions/cache/restore@v4
-        with: {path: data, key: nyckel-db-${{ github.run_id }}, restore-keys: nyckel-db-}
+        with:
+          path: data
+          key: nyckel-db-${{ github.run_id }}
+          restore-keys: nyckel-db-
       - name: Pick edition
         id: ed
         run: |
@@ -50,7 +64,9 @@ jobs:
       - name: Save listing database
         if: always()
         uses: actions/cache/save@v4
-        with: {path: data, key: nyckel-db-${{ github.run_id }}}
+        with:
+          path: data
+          key: nyckel-db-${{ github.run_id }}
       - name: Keep the schedule alive (GitHub pauses crons after 60 days without commits)
         if: steps.ed.outputs.e == 'evening'
         run: |
@@ -60,6 +76,7 @@ jobs:
           fi
       - run: nyckel export-static site
       - uses: actions/upload-pages-artifact@v3
-        with: {path: site}
+        with:
+          path: site
       - id: deploy
         uses: actions/deploy-pages@v4
