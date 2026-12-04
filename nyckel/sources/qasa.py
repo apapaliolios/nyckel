@@ -74,17 +74,18 @@ class Qasa(Source):
     def fetch(self) -> list[Listing]:
         out: dict[str, Listing] = {}
         with client() as c:
-            for shared in (False, True):
-                cap = cfg()["hunts"]["room" if shared else "two_bed"]["max_rent"]
-                out.update({l.source_id: l for l in self._graphql(c, shared, int(cap * 1.05))})
+            for area in cfg()["sources"].get("qasa_areas") or ["se/stockholm"]:
+                for shared in (False, True):
+                    cap = cfg()["hunts"]["room" if shared else "two_bed"]["max_rent"]
+                    out.update({l.source_id: l for l in self._graphql(c, area, shared, int(cap * 1.05))})
         if not out:  # fallback: embedded JSON on the public search page
             for l in mine_url("Qasa", "https://qasa.se/en/find-home?searchAreas=Stockholm~~se&maxMonthlyCost=16000"):
                 out[l.source_id] = l
         return list(out.values())
 
-    def _graphql(self, c, shared: bool, max_cost: int) -> list[Listing]:
+    def _graphql(self, c, area: str, shared: bool, max_cost: int) -> list[Listing]:
         fields = list(FIELDS)
-        params = {"areaIdentifier": ["se/stockholm"], "currency": "SEK", "maxMonthlyCost": max_cost,
+        params = {"areaIdentifier": [area], "currency": "SEK", "maxMonthlyCost": max_cost,
                   "sharedHome": "sharedOnly" if shared else "privateOnly", "rentalType": ["long_term"]}
         variables = {"limit": 60, "offset": 0, "params": params,
                      "order": {"direction": "descending", "orderBy": "published_or_bumped_at"}}

@@ -119,10 +119,16 @@ def score(l: Listing, market: dict[str, tuple[int, float]] | None = None) -> Lis
     C = cfg()
     W = C["weights"]
     text = f"{l.title} {l.description}"
+    approx = "approx-location" in l.flags
     l.reasons, l.flags = [], [f for f in l.flags if f.startswith("src:")]
+    if approx:
+        l.flags.append("approx-location")
 
     # geography
-    l.district = l.district or geo.district_for(l.lat, l.lng, f"{l.address} {text}")
+    if l.lat is not None and not approx:
+        l.district = geo.district_for(l.lat, l.lng)
+    else:
+        l.district = geo.district_for(None, None, f"{l.address} {text}")
     if l.lat is None and l.district:
         c = geo.district_center(l.district)
         l.lat, l.lng = c

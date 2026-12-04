@@ -66,7 +66,7 @@ function visible() {
     && d.status !== "hidden"
     && !(c.has("hideRisky") && d.scam_risk >= 40)
     && !(c.has("furnished") && !d.furnished)
-    && !(c.has("bath") && !d.own_bathroom)
+    && !(c.has("bath") && !(d.own_bathroom || !d.shared))     // whole homes have their own bathroom
     && !(c.has("fits2") && !(d.flags || []).includes("fits-2"))
     && !(c.has("new24") && now - new Date(d.first_seen) > 864e5)
     && (!q || [d.title, d.address, d.district, d.source, d.description].join(" ").toLowerCase().includes(q)));
@@ -88,7 +88,7 @@ function dealPill(d) {
 function tagList(d) {
   const t = [], f = d.flags || [], g = d.tags || [];
   if (d.furnished) t.push(["Furnished", "good"]);
-  if (d.own_bathroom) t.push(["Own bathroom", "good"]);
+  if (d.own_bathroom && d.shared) t.push(["Own bathroom", "good"]);
   if (f.includes("true-2-bed")) t.push(["True 2-bed", "good"]); else if (f.includes("fits-2") && d.hunt === "two_bed") t.push(["Living room as 2nd bedroom", ""]);
   if (g.includes("student")) t.push(["Student", ""]);
   if (f.includes("stretch")) t.push(["Over budget", "warn"]);
@@ -219,7 +219,17 @@ function select(uid, fly = true) {
   S.sel = uid;
   $$(".card.sel").forEach(c => c.classList.remove("sel"));
   $(`.card[data-uid="${CSS.escape(uid)}"]`)?.classList.add("sel");
-  if (fly && d.lat != null && S.view === "map") map.flyTo(jitter(d), Math.max(map.getZoom(), 14), {duration: .6});
+  if (fly && S.view === "map") {
+    if (d.lat != null) {
+      const off = innerWidth > 1100 ? $("#drawer").offsetWidth / 2 : 0;   // keep pin clear of the drawer
+      const pt = map.project(jitter(d), Math.max(map.getZoom(), 15)).add([off, 0]);
+      map.flyTo(map.unproject(pt, Math.max(map.getZoom(), 15)), Math.max(map.getZoom(), 15), {duration: .7});
+      map.once("moveend", () => pins[uid]?.openTooltip());
+      $$(".pin.sel").forEach(p => p.classList.remove("sel"));
+      pins[uid]?.getElement()?.querySelector(".pin")?.classList.add("sel");
+      if (matchMedia("(max-width:820px)").matches) $("#stage").scrollIntoView({behavior: "smooth"});
+    } else toast("No exact address for this one — check the ad");
+  }
   const parts = d.parts || {};
   const labels = {price: "Price", commute: "Commute", dates: "Dates", furnished: "Furnished", budget: "Budget", extras: "Extras"};
   const why = (d.reasons || []).map(r => `<li class="${r.startsWith("⚠") ? "w" : ""}">${esc(r.replace(/^⚠\s*/, "Warning: "))}</li>`).join("");

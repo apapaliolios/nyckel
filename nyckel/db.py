@@ -138,3 +138,11 @@ def already_sent(day: str) -> set[str]:
 def ever_sent() -> set[str]:
     with conn() as c:
         return {r["uid"] for r in c.execute("SELECT DISTINCT uid FROM sent")}
+
+
+def retire_sources_except(names: list[str]) -> None:
+    """Hide listings from sources that were removed from config.yaml (keeps manual adds)."""
+    ph = ",".join("?" * len(names)) or "''"
+    with conn() as c:
+        c.execute(f"UPDATE listings SET active=0 WHERE source NOT IN ({ph}) "
+                  "AND source NOT LIKE 'Saved ·%' AND source != 'Manual'", names)

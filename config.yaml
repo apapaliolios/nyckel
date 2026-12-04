@@ -48,20 +48,21 @@ campuses:
   SSE: [59.3421, 18.0577]   # Handelshögskolan, Sveavägen 65
 
 # Target areas: centroid + radius (km) + price multiplier vs inner-city market.
+# Inner city (Vasastan → Sickla, Lilla Essingen → Gärdet) + Bromma, Solna, Sundbyberg.
 areas:
   Norrmalm:          {center: [59.3360, 18.0580], radius: 1.3, mult: 1.08}
-  Östermalm:         {center: [59.3400, 18.0850], radius: 1.6, mult: 1.10}
+  Östermalm:         {center: [59.3410, 18.0900], radius: 1.8, mult: 1.10}   # incl. Gärdet
   Gamla stan:        {center: [59.3250, 18.0710], radius: 0.6, mult: 1.10}
   Vasastan:          {center: [59.3440, 18.0450], radius: 1.3, mult: 1.06}
   Södermalm:         {center: [59.3150, 18.0700], radius: 2.0, mult: 1.04}
   Kungsholmen:       {center: [59.3320, 18.0280], radius: 1.5, mult: 1.03}
-  Hammarby Sjöstad:  {center: [59.3040, 18.1000], radius: 1.1, mult: 1.00}
-  Liljeholmen:       {center: [59.3100, 18.0230], radius: 1.1, mult: 0.93}
-  Essingeöarna:      {center: [59.3240, 17.9970], radius: 0.9, mult: 0.95}
+  Hammarby Sjöstad:  {center: [59.3030, 18.0980], radius: 1.0, mult: 1.00}
+  Liljeholmen:       {center: [59.3090, 18.0220], radius: 0.9, mult: 0.93}
+  Lilla Essingen:    {center: [59.3255, 18.0040], radius: 0.6, mult: 0.95}
+  Sickla:            {center: [59.3045, 18.1220], radius: 0.8, mult: 0.90}
   Solna:             {center: [59.3600, 18.0000], radius: 2.6, mult: 0.92}
+  Sundbyberg:        {center: [59.3612, 17.9720], radius: 1.5, mult: 0.88}
   Bromma:            {center: [59.3380, 17.9400], radius: 3.2, mult: 0.88}
-  Lidingö:           {center: [59.3660, 18.1500], radius: 3.0, mult: 0.88}
-  Nacka/Sickla:      {center: [59.3070, 18.1300], radius: 2.2, mult: 0.88}
 
 include_outside_areas: false   # true = keep everything in Stockholm County, tagged "outside"
 
@@ -95,10 +96,10 @@ schedule:
 # Sources (enable/disable). Add any site with embedded JSON as a jsonminer line.
 sources:
   qasa: true                   # also powers Blocket Bostad
+  qasa_areas: ["se/stockholm", "se/solna", "se/sundbyberg"]
   jsonminer:                   # schema-agnostic miner for sites with embedded JSON
     - {name: "HousingAnywhere", url: "https://housinganywhere.com/s/Stockholm--Sweden?priceMax=1600000"}
     - {name: "Samtrygg",        url: "https://www.samtrygg.se/hyra-bostad/stockholm"}
-    - {name: "Kvalster",        url: "https://kvalster.se/stockholm/uthyres/lägenheter"}
     - {name: "HomeQ",           url: "https://www.homeq.se/sok?selectedShapes=stockholm"}
     - {name: "Bostadsportal",   url: "https://bostadsportal.se/hyra/stockholm"}
     - {name: "Akademisk Kvart", url: "https://akademiskkvart.se/annonser"}

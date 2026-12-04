@@ -32,11 +32,11 @@ _ALIASES = {
     "kungsholmen": "Kungsholmen", "fridhemsplan": "Kungsholmen", "kristineberg": "Kungsholmen",
     "hammarby sjöstad": "Hammarby Sjöstad", "hammarby sjostad": "Hammarby Sjöstad", "sjöstaden": "Hammarby Sjöstad",
     "liljeholmen": "Liljeholmen", "liljeholmskajen": "Liljeholmen",
-    "stora essingen": "Essingeöarna", "lilla essingen": "Essingeöarna", "essingen": "Essingeöarna",
+    "lilla essingen": "Lilla Essingen",
     "solna": "Solna", "hagastaden": "Solna", "frösunda": "Solna", "råsunda": "Solna", "huvudsta": "Solna",
     "bromma": "Bromma", "alvik": "Bromma", "abrahamsberg": "Bromma", "äppelviken": "Bromma",
-    "lidingö": "Lidingö", "lidingo": "Lidingö",
-    "nacka": "Nacka/Sickla", "sickla": "Nacka/Sickla", "nacka strand": "Nacka/Sickla", "finntorp": "Nacka/Sickla",
+    "sickla": "Sickla", "sickla kaj": "Sickla",
+    "sundbyberg": "Sundbyberg", "hallonbergen": "Sundbyberg", "duvbo": "Sundbyberg", "ursvik": "Sundbyberg",
 }
 
 
@@ -57,7 +57,7 @@ def district_for(lat: float | None, lng: float | None, text: str = "") -> str | 
         return None
     low = text.lower()
     for alias in sorted(_ALIASES, key=len, reverse=True):
-        if re.search(rf"\b{re.escape(alias)}\b", low):
+        if re.search(rf"\b{re.escape(alias)}\b", low) and _ALIASES[alias] in areas():
             return _ALIASES[alias]
     return None
 
@@ -68,7 +68,7 @@ def district_center(name: str) -> tuple[float, float] | None:
 
 
 # ---------- commute ----------
-_EXTRA_MIN = {"Lidingö": 6, "Nacka/Sickla": 5, "Bromma": 4, "Essingeöarna": 3, "Hammarby Sjöstad": 2}
+_EXTRA_MIN = {"Sickla": 4, "Sundbyberg": 3, "Bromma": 4, "Lilla Essingen": 3, "Hammarby Sjöstad": 2}
 
 
 def estimate_minutes(km: float, district: str | None) -> int:

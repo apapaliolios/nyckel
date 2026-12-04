@@ -3,6 +3,7 @@ stops the hunt, and its error is shown in the UI health panel and the evening em
 from __future__ import annotations
 
 import logging
+import re
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 
@@ -12,11 +13,14 @@ from .sources import enabled_sources
 
 log = logging.getLogger("nyckel")
 MAX_GEOCODES_PER_RUN = 60
+STREET_RE = re.compile(r"\b([A-ZÅÄÖ][\wåäöé]*(?:\s[a-zåäö]+)?(?:gatan|vägen|gränd|backe|backen|allé|plan|torg|stigen|kajen|leden|strand)(?:\s\d{1,3}[A-Za-z]?)?)")
 
 
 def enrich_and_store(listings: list[Listing], market: dict, geocode_budget: list[int]) -> tuple[int, set[str]]:
     new, uids = 0, set()
     for l in listings:
+        if l.lat is None and not l.address and (m := STREET_RE.search(f"{l.title} {l.description}")):
+            l.address = m.group(1)
         if l.lat is None and l.address and geocode_budget[0] > 0:
             geocode_budget[0] -= 1
             if hit := geo.geocode(l.address):
@@ -40,8 +44,10 @@ def run_all() -> dict:
             log.warning("%s failed: %s", src.name, e)
             return src, [], f"{type(e).__name__}: {e}"
 
+    srcs = enabled_sources()
+    db.retire_sources_except([s.name for s in srcs])
     with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(fetch, enabled_sources()))
+        results = list(pool.map(fetch, srcs))
 
     for src, items, err in results:
         if err:

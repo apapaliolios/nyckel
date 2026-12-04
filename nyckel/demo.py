@@ -11,7 +11,7 @@ from .models import Listing
 
 SITES = {
     "Qasa": "https://qasa.se/en/find-home",
-    "Kvalster": "https://kvalster.se/",
+    "Homii": "https://www.homii.se/",
     "Colive": "https://colive.se/",
     "HousingAnywhere": "https://housinganywhere.com/s/Stockholm--Sweden",
     "Samtrygg": "https://www.samtrygg.se/",
@@ -25,11 +25,11 @@ STREETS = {
     "Gamla stan": ["Österlånggatan", "Stora Nygatan"],
     "Hammarby Sjöstad": ["Hammarby allé", "Lugnets allé"],
     "Liljeholmen": ["Liljeholmsvägen", "Sjöviksvägen"],
-    "Essingeöarna": ["Essinge Brogata"],
+    "Lilla Essingen": ["Essinge Brogata"],
     "Solna": ["Frösundaleden", "Råsundavägen"],
     "Bromma": ["Alviks strand", "Drottningholmsvägen"],
-    "Lidingö": ["Stockholmsvägen", "Torsvikssvängen"],
-    "Nacka/Sickla": ["Sickla allé", "Värmdövägen"],
+    "Sundbyberg": ["Landsvägen", "Järnvägsgatan"],
+    "Sickla": ["Sickla allé", "Smedjegatan"],
 }
 EXTRAS = ["Balcony facing the courtyard.", "Washing machine in the flat.", "Dishwasher.", "Internet included.",
           "All bills included.", "Quiet building, lift.", ""]
@@ -74,7 +74,7 @@ def samples(n: int = 64) -> list[Listing]:
     rng = random.Random(7)
     out = [make(rng, i) for i in range(n)]
     out.append(Listing(  # one deliberately scammy ad, to show the radar
-        source="Kvalster", source_id="demo-scam", url=SITES["Kvalster"],
+        source="Homii", source_id="demo-scam", url=SITES["Homii"],
         title="Huge 3 rok Östermalm, only 7 500 kr!!", rent=7500, sqm=78, rooms=3, shared=False, furnished=True,
         description="I am abroad in Spain with my husband so can't show the apartment. Pay deposit before viewing via Airbnb and keys by post.",
         address="Karlavägen, Östermalm", lat=59.3395, lng=18.0890, start_date="2027-01-15",

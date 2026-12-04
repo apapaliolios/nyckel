@@ -33,7 +33,7 @@ ready-to-send landlord message in Swedish and English.
 | Source | Method | Status |
 |---|---|---|
 | **Qasa** (also powers Blocket Bostad) | Qasa's own search API (`api.qasa.se/graphql`), self-healing, with a page fallback | Main source |
-| HousingAnywhere, Samtrygg, Kvalster, HomeQ, Bostadsportal, Akademisk Kvart, Homii, Colive | JSON miner | Best effort: sites change, so check the health log and fix URLs in `config.yaml` |
+| HousingAnywhere, Samtrygg, HomeQ, Bostadsportal, Akademisk Kvart, Homii, Colive | JSON miner | Best effort: sites change, so check the health log and fix URLs in `config.yaml` |
 | Anything else | Bookmarklet or "+ Add" (paste the ad) | Any ad, any site (server mode) |
 
 > These scrapers were built and unit-tested against sample data but have **not yet been run against the live
