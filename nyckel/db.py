@@ -120,9 +120,12 @@ def log_run(source: str, ok: bool, n: int, err: str = "") -> None:
 
 
 def last_runs() -> list[dict]:
+    from .sources import enabled_sources
+    names = {s.name for s in enabled_sources()}
     with conn() as c:
-        return [dict(r) for r in c.execute(
+        rows = [dict(r) for r in c.execute(
             "SELECT source, MAX(ts) ts, ok, n, err FROM runs GROUP BY source ORDER BY source")]
+    return [r for r in rows if r["source"] in names]
 
 
 def mark_sent(uids: list[str], edition: str, day: str) -> None:

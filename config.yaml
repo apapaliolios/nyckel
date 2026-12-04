@@ -97,11 +97,6 @@ schedule:
 sources:
   qasa: true                   # also powers Blocket Bostad
   qasa_areas: ["se/stockholm", "se/solna", "se/sundbyberg"]
-  jsonminer:                   # schema-agnostic miner for sites with embedded JSON
-    - {name: "HousingAnywhere", url: "https://housinganywhere.com/s/Stockholm--Sweden?priceMax=1600000"}
-    - {name: "Samtrygg",        url: "https://www.samtrygg.se/hyra-bostad/stockholm"}
-    - {name: "HomeQ",           url: "https://www.homeq.se/sok?selectedShapes=stockholm"}
-    - {name: "Bostadsportal",   url: "https://bostadsportal.se/hyra/stockholm"}
-    - {name: "Akademisk Kvart", url: "https://akademiskkvart.se/annonser"}
-    - {name: "Homii",           url: "https://www.homii.se/stockholm"}
-    - {name: "Colive",          url: "https://colive.se/stockholm"}
+  jsonminer: []                # add sites here: - {name: "X", url: "https://…"}
+  # HousingAnywhere and Samtrygg render listings in the browser (0 found with the generic miner);
+  # they need dedicated adapters like Qasa's.

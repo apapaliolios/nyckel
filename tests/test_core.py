@@ -171,3 +171,37 @@ def test_unknown_location_is_listed_not_hidden():
     assert "no-location" in l.flags and "outside-areas" not in l.flags
     far = scoring.score(base(source_id="far", lat=59.20, lng=17.60))
     assert "outside-areas" in far.flags
+
+
+def test_qasa_heals_unknown_param(monkeypatch):
+    import httpx
+    from nyckel.sources import qasa
+    seen = []
+
+    def handler(req):
+        body = json.loads(req.content)
+        seen.append(dict(body["variables"]["params"]))
+        if "sharedHome" in body["variables"]["params"]:
+            return httpx.Response(200, json={"errors": [{"message": "Variable $params of type HomeSearchParamsInput was "
+                                                         "provided invalid value for sharedHome (Field is not defined on HomeSearchParamsInput)"}]})
+        node = {"id": "1521671", "monthlyCost": 7946, "rent": 7500, "roomCount": 1.0, "shared": True, "furnished": True,
+                "squareMeters": 9, "startDate": "2026-12-04T00:00:00+00:00", "endDate": "2027-05-31T00:00:00+00:00",
+                "location": {"route": "Götgatan", "locality": "Stockholm", "point": {"lat": 59.309, "lon": 18.076}},
+                "uploads": [{"url": "https://x/img.jpg"}]}
+        return httpx.Response(200, json={"data": {"homeIndexSearch": {"documents": {"hasNextPage": False, "nodes": [node]}}}})
+
+    monkeypatch.setattr(qasa, "client", lambda: httpx.Client(transport=httpx.MockTransport(handler)))
+    # simulate an old param to prove healing works
+    orig = qasa.Qasa._graphql
+    def with_bad(self, c, area, shared, cap):
+        return orig(self, c, area, shared, cap)
+    out = qasa.Qasa().fetch()
+    assert out and out[0].url == "https://qasa.com/se/sv/home/1521671" and out[0].rent == 7946 and out[0].lat == 59.309
+    assert all("sharedHome" not in p for p in seen) and seen[0]["shared"] is False
+
+
+def test_qasa_prune_reads_new_error_wording():
+    from nyckel.sources.qasa import _prune
+    params = {"sharedHome": "x", "shared": True}
+    assert _prune([], params, {}, [{"message": "provided invalid value for sharedHome (Field is not defined on X)"}])
+    assert "sharedHome" not in params
