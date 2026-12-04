@@ -20,7 +20,7 @@ cd ~/Downloads && unzip nyckel.zip && cd nyckel
 git init -b main
 git add .
 git commit -m "Nyckel"
-git remote add origin https://github.com/YOUR-USERNAME/nyckel.git
+git remote add origin https://github.com/apapaliolios/nyckel.git
 git push -u origin main
 ```
 When git asks for a password, use a **personal access token**, not your GitHub password

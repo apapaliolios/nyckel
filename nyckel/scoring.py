@@ -136,8 +136,11 @@ def score(l: Listing, market: dict[str, tuple[int, float]] | None = None) -> Lis
             setattr(l, f"min_{attr}", mins)
 
     l.hunt = classify(l)
-    if not l.district and not C.get("include_outside_areas"):
-        l.flags.append("outside-areas")
+    if not l.district:
+        if l.lat is None:
+            l.flags.append("no-location")          # still listed, just not on the map
+        elif not C.get("include_outside_areas"):
+            l.flags.append("outside-areas")
     if l.rooms and l.rooms >= 2 and not l.shared:
         l.flags.append("fits-2")
     if l.rooms and l.rooms >= 3 and not l.shared:

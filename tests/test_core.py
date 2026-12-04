@@ -164,3 +164,10 @@ def test_web_login_and_api():
     assert c.post(f"/api/listings/{uid}", json={"status": "contacted"}).json()["ok"]
     r = c.post("/api/ingest", json={"text": "Rum uthyres i Solna, 6 500 kr/mån, eget badrum, från 1 feb", "url": ""}).json()
     assert r["hunt"] == "room" and r["district"] == "Solna"
+
+
+def test_unknown_location_is_listed_not_hidden():
+    l = scoring.score(base(lat=None, lng=None, address="", title="Fin lägenhet", description=""))
+    assert "no-location" in l.flags and "outside-areas" not in l.flags
+    far = scoring.score(base(source_id="far", lat=59.20, lng=17.60))
+    assert "outside-areas" in far.flags

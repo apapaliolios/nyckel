@@ -61,7 +61,7 @@ function load(p) {
 /* ---------------- filtering ---------------- */
 function visible() {
   const q = S.q.trim().toLowerCase(), c = S.chips, now = Date.now();
-  let v = S.data.filter(d => d.hunt && !(d.flags || []).includes("outside-areas")
+  let v = S.data.filter(d => d.hunt && (c.has("outside") || !(d.flags || []).includes("outside-areas"))
     && (S.hunt === "all" || d.hunt === S.hunt)
     && d.status !== "hidden"
     && !(c.has("hideRisky") && d.scam_risk >= 40)
@@ -93,6 +93,8 @@ function tagList(d) {
   if (g.includes("student")) t.push(["Student", ""]);
   if (f.includes("stretch")) t.push(["Over budget", "warn"]);
   if (f.includes("sqm-estimated")) t.push(["Size estimated", ""]);
+  if (f.includes("no-location")) t.push(["Location unknown — not on map", ""]);
+  if (f.includes("outside-areas")) t.push(["Outside your areas", "warn"]);
   if (d.scam_risk >= 25) t.push(["Scam signals", "warn"]);
   return t.map(([l, c]) => `<span class="tag ${c}">${esc(l)}</span>`).join("");
 }
@@ -113,7 +115,7 @@ function card(d) {
 }
 
 function renderHunts() {
-  const all = S.data.filter(d => d.hunt && d.status !== "hidden" && !(d.flags || []).includes("outside-areas"));
+  const all = S.data.filter(d => d.hunt && d.status !== "hidden" && (S.chips.has("outside") || !(d.flags || []).includes("outside-areas")));
   const tiles = [["all", "All hunts", null], ...Object.entries(S.cfg.hunts).map(([k, h]) => [k, HUNT[k], h.max_rent])];
   $("#hunts").innerHTML = tiles.map(([k, label, max]) => {
     const xs = all.filter(d => k === "all" || d.hunt === k);
@@ -129,7 +131,7 @@ function renderList(v) {
 }
 
 function renderStats(v) {
-  const live = S.data.filter(d => d.hunt && d.status !== "hidden");
+  const live = S.data.filter(d => d.hunt && d.status !== "hidden" && (S.chips.has("outside") || !(d.flags || []).includes("outside-areas")));
   const fresh = live.filter(d => Date.now() - new Date(d.first_seen) < 864e5).length;
   const pp = live.filter(d => d.rent && d.sqm && !d.shared).map(d => d.rent / d.sqm).sort((a, b) => a - b);
   const med = pp.length ? Math.round(pp[Math.floor(pp.length / 2)]) : null;
@@ -154,9 +156,9 @@ function initMap() {
   map = L.map("map", {zoomControl: false, preferCanvas: false}).setView([59.334, 18.06], 12);
   L.control.zoom({position: "bottomright"}).addTo(map);
   if (S.mode !== "demo") {
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light";
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png`, {
-      maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'}).addTo(map);
+    // OpenStreetMap tiles: free, no key. Dark mode = CSS-tinted to match the app.
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   }
   zoneLayer = L.layerGroup();
   Object.entries(S.cfg.areas).forEach(([name, a]) => {
