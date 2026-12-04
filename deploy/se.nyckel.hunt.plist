@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mac option: cp deploy/se.nyckel.hunt.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/se.nyckel.hunt.plist
+     Edit the two paths below first. Runs the server (with built-in scheduler) whenever you're logged in. -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>se.nyckel.hunt</string>
+  <key>WorkingDirectory</key><string>/Users/YOU/nyckel</string>
+  <key>ProgramArguments</key><array>
+    <string>/Users/YOU/nyckel/.venv/bin/nyckel</string><string>serve</string></array>
+  <key>EnvironmentVariables</key><dict><key>NYCKEL_SCHEDULER</key><string>1</string></dict>
+  <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>/tmp/nyckel.log</string>
+  <key>StandardErrorPath</key><string>/tmp/nyckel.log</string>
+</dict></plist>

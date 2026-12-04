@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nyckel — sign in</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+ body{display:grid;place-items:center;min-height:100vh;overflow:auto;
+   background:radial-gradient(1200px 600px at 70% 110%,#22a98433,transparent 60%),var(--bg)}
+ .box{width:min(400px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px 28px;box-shadow:var(--shadow)}
+ .box h1{font:400 46px/1 "Instrument Serif",serif;margin:14px 0 4px}
+ .box p{color:var(--mute);margin:0 0 18px}
+ .box input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;font-size:16px}
+ .box button{width:100%;margin-top:12px;height:48px}
+ .roofs{display:block;margin:-4px 0 0}
+</style></head>
+<body>
+<form class="box" method="post" action="/login">
+  <svg class="roofs" width="100%" height="54" viewBox="0 0 340 54" aria-hidden="true">
+    <path d="M0 54V30l18-16 18 16v24zM40 54V22l14-14 14 14v32zM72 54V34l22-18 22 18v20zM120 54V18l10-12 10 12v36zM144 54V30l24-20 24 20v24zM196 54V26l16-14 16 14v28zM232 54V36l20-14 20 14v18zM276 54V20l12-14 12 14v34zM304 54V32l18-14 18 14v22z" fill="#22a984" opacity=".9"/>
+    <path d="M48 54V40h12v14zM150 54V42h10v12zM284 54V38h8v16z" fill="#d6962a"/>
+  </svg>
+  <h1>Nyckel</h1>
+  <p>Your Stockholm home radar.</p>
+  <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required aria-label="Password">
+  <button class="btn primary">Sign in</button>
+  <p id="e" class="err" style="margin:10px 0 0" hidden>That wasn’t it. Try again.</p>
+</form>
+<script>if(location.search.includes('e=1'))document.getElementById('e').hidden=false</script>
+</body></html>

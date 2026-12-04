@@ -1,0 +1,11 @@
+services:
+  nyckel:
+    build: .
+    env_file: .env
+    environment:
+      NYCKEL_CONFIG: /app/config.yaml
+    volumes:
+      - ./data:/data
+      - ./config.yaml:/app/config.yaml:ro
+    ports: ["8000:8000"]
+    restart: unless-stopped
